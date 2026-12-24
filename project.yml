@@ -1,0 +1,27 @@
+name: Castroom
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Castroom:
+    type: application
+    platform: iOS
+    sources:
+      - ios
+      - path: mac
+        excludes: [main.swift, Prepare.swift, Info.plist]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.castroom.mobile
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: ios/Info.plist
+      properties:
+        CFBundleShortVersionString: "1.2"
+        CFBundleVersion: "3"
+        UILaunchScreen: {}
+        NSLocalNetworkUsageDescription: "Find your TV and stream the media you select."
+        NSBonjourServices: ["_castroom._tcp"]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]

@@ -1,0 +1,17 @@
+.DS_Store
+/build/
+/dist/
+*.log
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.xcuserstate
+xcuserdata/
+DerivedData/
+.env*
+*.pem
+*.key
+*.mp4
+*.mov
+!docs/walkthrough.mp4

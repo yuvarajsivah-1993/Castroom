@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.castroom.sender</string>
+<key>CFBundleName</key><string>Castroom</string>
+<key>CFBundleExecutable</key><string>Castroom</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
+<key>CFBundleIconFile</key><string>Castroom.icns</string>
+<key>LSMinimumSystemVersion</key><string>12.0</string>
+<key>NSBonjourServices</key><array><string>_castroom._tcp</string></array>
+<key>NSLocalNetworkUsageDescription</key><string>Play your selected photos and movies on your Android TV.</string>
+</dict></plist>
