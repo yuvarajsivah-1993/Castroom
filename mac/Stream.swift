@@ -283,7 +283,10 @@ final class Stream: @unchecked Sendable {
         do {
             let current=snapshot
             let files=current.files,items=current.items
-            if path=="list" {data=current.manifest}
+            if path=="list" {
+                if relay?.live==true {data=Data(#"[{"name":"Shared screen","photo":false,"screen":true,"avc":true}]"#.utf8)}
+                else {data=current.manifest}
+            }
             else if path.hasPrefix("frame/") {
                 let parts=path.split(separator:"/")
                 guard parts.count==3,let i=Int(parts[1]),let t=Int(parts[2]),files.indices.contains(i),!items[i].photo,

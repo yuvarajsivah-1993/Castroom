@@ -2,7 +2,9 @@
 
 Stream movies, share photo slideshows, or mirror a Mac window to Android TV over your home network. Pick files on the sender or let someone choose a title with the TV remote. The TV streams the media without keeping a movie library.
 
-**[Download the complete bundle](https://github.com/yuvarajsivah-1993/Castroom/releases/latest/download/Castroom-1.2-bundle.zip)** · [Mac installer](https://github.com/yuvarajsivah-1993/Castroom/releases/latest/download/Castroom-1.2.dmg) · [Android TV APK](https://github.com/yuvarajsivah-1993/Castroom/releases/latest/download/Castroom.apk) · [36-second walkthrough](https://github.com/yuvarajsivah-1993/Castroom/releases/latest/download/walkthrough.mp4) · [Checksums](https://github.com/yuvarajsivah-1993/Castroom/releases/latest/download/SHA256SUMS)
+**[Published builds and checksums](https://github.com/yuvarajsivah-1993/Castroom/releases/latest)** · [Walkthrough](docs/walkthrough.mp4)
+
+Install **both** the [Mac app](https://github.com/yuvarajsivah-1993/Castroom/releases/download/v1.3.0/Castroom-1.3.dmg) and [TV receiver](https://github.com/yuvarajsivah-1993/Castroom/releases/download/v1.3.0/Castroom.apk) at version 1.3 for mirroring with audio. The [complete bundle](https://github.com/yuvarajsivah-1993/Castroom/releases/download/v1.3.0/Castroom-1.3-bundle.zip) includes both apps and the illustrated guide.
 
 ![TV playback controls with a sample video](docs/screenshots/player.png)
 
@@ -20,9 +22,9 @@ This is a preview release. The Mac app is ad hoc signed and has no Apple notariz
 
 ## Mirror a window or display
 
-On macOS 14 or later, enter the TV address and code, then click **Mirror screen**. Choose a window or display in the macOS sharing picker. Select **Stop mirroring** when done. Share a single window to keep unrelated apps and notifications private.
+Use version 1.3 on both devices. On macOS 14 or later, enter the TV address and code, optionally enable **Share audio**, then click **Mirror screen**. Choose a window or display in the macOS sharing picker. Select **Stop mirroring** when done. Share a single window to keep unrelated apps and notifications private.
 
-Live mirroring sends video only, up to 1280 × 720 at 15 frames per second. It drops stale frames when the network falls behind. Protected windows may appear blank. For movies with sound, choose the file directly. Castroom uses its own receiver and does not appear in AirPlay or iOS Screen Mirroring.
+Live mirroring targets up to 1920 × 1080 at 30 fps using H.264. Actual resolution follows the selection’s aspect ratio. Frame rate depends on motion, network and decoder speed. Still windows refresh less often. Optional 48 kHz stereo carries app or display audio, including other sounds from the selected app. The microphone is never captured. Protected windows may appear blank. For movies, choose the file directly for original quality and better audio synchronization. Castroom uses its own receiver and does not appear in AirPlay or iOS Screen Mirroring.
 
 ## Playback and sharing settings
 
@@ -66,7 +68,7 @@ The repository includes an iOS 17+ sender. Open **Castroom.xcodeproj** in Xcode,
 - If discovery fails, check the address manually. Disable guest-network isolation for these devices or use a shared private network. Allow the TV connection on TCP 49716 and the return connection to the sender's temporary port.
 - A short control connection failure triggers a reconnect attempt. If pairing expires, reopen the receiver and enter the current code. Keep both apps open.
 - For buffering, try Adaptive on a fast Mac or a wired TV connection. Adaptive works best with unrotated video and a single AAC track. Try Original for other formats or preconvert one file. Seeking, subtitle support and playback speed depend on the TV decoder.
-- Test coverage includes short OnePlus Android 11 playback sessions with two 4K HEVC/AAC sources, seeking, switching quality, reconnecting and a synthetic mirror feed. Live picker capture, iOS hardware, full-length endurance, audio track switching and Watch Next need further device testing.
+- Test coverage includes short OnePlus Android 11 playback sessions with two 4K HEVC/AAC sources, seeking, switching quality, reconnecting and mirroring both a dedicated Mac test window and an entire display. On the OnePlus, the dedicated window averaged 28.7 fps. A short full-display sample reached 30 fps. Audio playback showed occasional buffer underruns and the TV reported about 275–304 ms of audio latency. End-to-end lip sync, iOS hardware, full-length endurance, audio track switching and Watch Next need further device testing.
 
 ## Build and test
 
@@ -92,3 +94,14 @@ build/receiver-test TV_IP once SAMPLE_FOLDER TV_CODE
 The iOS project can be regenerated with XcodeGen from project.yml. The silent guide is built from the included screenshots by running `swift tools/walkthrough.swift` with a fresh build directory and copying build/walkthrough.mp4 to docs.
 
 [MIT license](LICENSE)
+
+### Live window test
+
+On macOS 14.4 or newer, open Castroom on the TV. The test shares only its own moving window for 35 seconds and plays three system sounds. It never selects your desktop. Use a trusted network.
+
+```sh
+swiftc -O -DCASTROOM_TEST -module-cache-path build/cache mac/{Adaptive,Discovery,Library,Mirror,Pairing,Prepare,Preview,Relay,Stream,Transport}.swift tests/live/main.swift -o build/live
+build/live TV_IP TV_CODE
+```
+
+TV status reports time, SCREEN, rendered frame count, dimensions, audio playback head in stereo frames, non-silent audio blocks and submitted video frames. Measure differences between reports after startup.

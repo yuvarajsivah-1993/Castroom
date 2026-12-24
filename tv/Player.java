@@ -474,8 +474,15 @@ public class Player extends Activity {
         if(natural)show(index+1);else browse(index+1);
     }
     volatile InputStream screen;
-    void mirror(String url,int g){
+    void mirror(String url,int g,boolean avc){
         root.removeAllViews();
+        if(avc){
+            report="SCREEN 0";
+            SurfaceView view=new SurfaceView(this);
+            view.getHolder().addCallback(new LiveScreen(this,url,g));
+            root.addView(view,-1,-1);
+            return;
+        }
         ImageView display=new ImageView(this);
         display.setScaleType(ImageView.ScaleType.FIT_CENTER);root.addView(display,-1,-1);
         report="SCREEN 0";
@@ -517,7 +524,7 @@ public class Player extends Activity {
                     JSONObject item=list.getJSONObject(i);
                     item.getString("name");item.getBoolean("photo");
                 }
-                ui.post(()->{if(g==generation){if(list.optJSONObject(0).optBoolean("screen")){mirror(url,g);return;}queue=list;libraryMode=list.optJSONObject(0).has("folder");
+                ui.post(()->{if(g==generation){if(list.optJSONObject(0).optBoolean("screen")){mirror(url,g,list.optJSONObject(0).optBoolean("avc"));return;}queue=list;libraryMode=list.optJSONObject(0).has("folder");
                     if(libraryMode){root.removeAllViews();openLibrary();}else show(0);}});
             }catch(Exception e){ui.post(()->{if(g==generation)pair("Couldn’t reach the Mac. Check its firewall and try again.");});}
         });

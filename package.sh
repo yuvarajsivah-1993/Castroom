@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-name=Castroom-1.2
+name=Castroom-1.3
 detach(){
     for wait in 2 5 10 15; do
         sleep "$wait"

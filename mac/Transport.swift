@@ -4,7 +4,7 @@ import VideoToolbox
 
 // A segment is independently decodable. All timestamps stay on the source clock.
 private func byte(_ v:Int)->UInt8 { UInt8(truncatingIfNeeded:v) }
-private struct AccessUnit {
+struct AccessUnit {
     let pts:Int
     let video:Bool
     let data:Data
@@ -70,15 +70,15 @@ private func sampleBytes(_ sample:CMSampleBuffer)throws -> Data {
     guard n>0,data.withUnsafeMutableBytes({CMBlockBufferCopyDataBytes(block,atOffset:0,dataLength:n,destination:$0.baseAddress!)})==0 else {throw Failure("Bad sample")}
     return data
 }
-private final class Encoder {
+final class Encoder {
     var frames=[AccessUnit]()
     var failed=false
     let lock=NSLock()
-    func accept(_ sample:CMSampleBuffer?) {
+    func accept(_ sample:CMSampleBuffer?, includeHeaders:Bool?=nil) {
         lock.lock();defer{lock.unlock()}
         guard let sample=sample,let fmt=sample.formatDescription,let bytes=try? sampleBytes(sample) else{failed=true;return}
         var annex=Data([0,0,0,1,9,240])
-        if frames.isEmpty {
+        if includeHeaders ?? frames.isEmpty {
             for index in 0...1 {
                 var ptr:UnsafePointer<UInt8>?,size=0
                 guard CMVideoFormatDescriptionGetH264ParameterSetAtIndex(fmt,parameterSetIndex:index,parameterSetPointerOut:&ptr,parameterSetSizeOut:&size,parameterSetCountOut:nil,nalUnitHeaderLengthOut:nil)==0,let ptr=ptr else{failed=true;return}

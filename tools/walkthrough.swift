@@ -13,7 +13,7 @@ let steps=[
  ("library","Build a queue","Press OK to play. Press Right to queue a title or Left to remove it. Only the media you select is shared.",[]),
  ("player","Use your remote","OK pauses and resumes. Tap Left or Right to skip 10 seconds. Hold to scan. Press Down for controls.",[]),
  ("settings","Adjust playback","Press Menu or Down twice for speed, captions and available audio tracks. Watch Next is optional.",[]),
- ("mac","Mirror a window","With the TV code entered, click Mirror screen. Choose a window or display in macOS. Click Stop mirroring to end. Video only, macOS 14+.",[350,24,152,36])
+ ("mac","Mirror a window","On macOS 14+, tick Share audio if needed. Click Mirror screen and pick a window or display. Click Stop mirroring to end.",[221,24,281,36])
 ]
 let shots=steps.map{ NSImage(contentsOfFile:"docs/screenshots/"+$0.0+".png")! }
 for i in 0..<540 {

@@ -32,6 +32,7 @@ final class App:NSObject,NSApplicationDelegate {
     let subtitle=NSTextField(labelWithString:"Open Castroom on your TV, then enter the details shown there.")
     let quality=NSPopUpButton()
     let mirrorButton=NSButton()
+    let shareAudio=NSButton(checkboxWithTitle:"Share audio",target:nil,action:nil)
     var mirror:AnyObject?
     var relay:FrameRelay?
     let remember=NSButton(checkboxWithTitle:"Remember TV",target:nil,action:nil)
@@ -79,7 +80,9 @@ final class App:NSObject,NSApplicationDelegate {
         mirrorButton.title="Mirror screen";mirrorButton.bezelStyle = .rounded
         mirrorButton.target=self;mirrorButton.action=#selector(mirrorScreen)
         place(mirrorButton,350,368,152,36)
-        if #unavailable(macOS 14.0){mirrorButton.isHidden=true}
+        place(shareAudio,221,372,127,26)
+        shareAudio.toolTip="Share captured app or display audio, including other sounds from that app. No microphone."
+        if #unavailable(macOS 14.0){mirrorButton.isHidden=true;shareAudio.isHidden=true}
         subtitle.font = .systemFont(ofSize:14);subtitle.textColor = .secondaryLabelColor;place(subtitle,32,330,470,28)
         label("TV address",287,12);label("Pairing code",287,12,225);label("Photo duration",287,12,374)
         host.stringValue=UserDefaults.standard.string(forKey:"tv") ?? ""
@@ -179,7 +182,7 @@ final class App:NSObject,NSApplicationDelegate {
         guard inet_pton(AF_INET,host.stringValue,&addr)==1,(remember.state == .on && pin.isEmpty)||(pin.count==6 && pin.allSatisfy({$0.isNumber})) else{
             status.stringValue="Confirm the TV address and pairing code first.";return
         }
-        let share=Mirror();mirror=share
+        let share=Mirror();share.audio=shareAudio.state == .on;mirror=share
         enable(false);action.isEnabled=false
         share.started={ [weak self,weak share] in
             guard let self=self,let share=share else{return}
@@ -258,7 +261,7 @@ final class App:NSObject,NSApplicationDelegate {
     func update(_ message:String){
         let f=message.split(separator:" ").map(String.init)
         if message.hasPrefix("SCREEN"){
-            status.stringValue="Mirroring the selected window or display • Video only"
+            status.stringValue="Mirroring · Up to 1080p / 30 fps · "+(shareAudio.state == .on ? "Audio enabled":"Video only")
             action.title="Stop mirroring"
             return
         }
@@ -298,7 +301,7 @@ final class App:NSObject,NSApplicationDelegate {
         details.stringValue=photo ? "Use Left and Right to browse photos. Select a slide duration or Manual." : f[2]=="ERROR" ? "Try another file or stop and choose a compatible quality." : "TV   •   OK to pause. Down opens controls. Hold arrows to scan.\nMac   •   Space to pause, arrows to seek, M to mute, 2 for speed."
 
     }
-    func enable(_ flag:Bool){for c:NSControl in [host,code,interval,choose,quality,folderButton,remember,mirrorButton]{c.isEnabled=flag}}
+    func enable(_ flag:Bool){for c:NSControl in [host,code,interval,choose,quality,folderButton,remember,mirrorButton,shareAudio]{c.isEnabled=flag}}
     func reset(_ message:String){
         endCapture();addButton.isHidden=true;browseButton.isHidden=true
         action.frame=NSRect(x:26,y:80,width:478,height:46)
